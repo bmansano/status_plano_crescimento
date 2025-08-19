@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico de Status do Projeto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .status-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#00A6A6]">Status Report: Novo Plano de Crescimento</h1>
+            <p class="text-lg text-gray-600 mt-2">Atualizado em: 19 de Agosto de 2025 | Squad: Crescimento & Retenção
+            </p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <div
+                class="lg:col-span-1 md:col-span-2 bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center">
+                <h2 class="text-xl font-bold text-gray-700 mb-4">Status Geral do Projeto</h2>
+                <div class="w-32 h-32 rounded-full bg-green-500 flex items-center justify-center shadow-inner">
+                    <span class="text-white text-3xl font-bold">No Prazo</span>
+                </div>
+                <p class="mt-4 text-gray-600">O projeto está progredindo conforme o planejado, sem impedimentos críticos
+                    no momento.</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-center text-gray-700 mb-4">Conclusão por Atividades</h2>
+                <div class="chart-container h-64 md:h-56">
+                    <canvas id="taskCompletionChart"></canvas>
+                </div>
+                <p id="taskCompletionSummary" class="mt-4 text-center text-gray-600">Até o momento temos 22 atividades
+                    mapeadas, 7 foram concluídas, representando um avanço de 31,8% no escopo total.</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-center text-gray-700 mb-4">Progresso do Cronograma</h2>
+                <div class="chart-container h-64 md:h-56">
+                    <canvas id="timelineCompletionChart"></canvas>
+                </div>
+                <p id="timelineCompletionSummary" class="mt-4 text-center text-gray-600">35% do tempo total do projeto
+                    já decorreu, alinhado com o progresso atual das entregas.</p>
+            </div>
+
+            <div class="md:col-span-2 lg:col-span-3 bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-center text-gray-700 mb-4">Distribuição das Atividades por Fase</h2>
+                <p class="text-center text-gray-600 mb-6">Este gráfico detalhado mostra a quantidade de tarefas em cada
+                    etapa do fluxo de trabalho, ajudando a identificar gargalos e prioridades.</p>
+                <div class="chart-container h-80">
+                    <canvas id="taskDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-3 bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-center text-gray-700 mb-4">Riscos e Impedimentos Atuais</h2>
+                <div class="space-y-4">
+                    <div class="flex items-start p-4 border border-red-200 bg-red-50 rounded-lg">
+                        <div class="status-dot bg-red-500 mt-1"></div>
+                        <div>
+                            <h3 class="font-bold text-red-800">Atraso na Definição da API Externa</h3>
+                            <p class="text-gray-600">A equipe de backend depende de uma documentação que ainda não foi
+                                fornecida pelo parceiro, bloqueando o desenvolvimento de duas funcionalidades.</p>
+                            <p class="mt-2 font-semibold text-sm text-gray-700">Plano de Mitigação: <span
+                                    class="font-normal">Reuniões diárias de alinhamento com o parceiro foram
+                                    estabelecidas. Um contrato de serviço alternativo está sendo avaliado como plano
+                                    B.</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start p-4 border border-yellow-200 bg-yellow-50 rounded-lg">
+                        <div class="status-dot bg-yellow-500 mt-1"></div>
+                        <div>
+                            <h3 class="font-bold text-yellow-800">Recurso de UX Alocado em Outro Projeto</h3>
+                            <p class="text-gray-600">O designer de UX principal está com 50% de sua capacidade alocada
+                                em um projeto de maior prioridade, o que pode atrasar o refinamento de novas telas.</p>
+                            <p class="mt-2 font-semibold text-sm text-gray-700">Plano de Mitigação: <span
+                                    class="font-normal">Priorização das tarefas de UX mais críticas. Contratação de um
+                                    profissional freelancer está em aprovação para dar suporte.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const tooltipTitleCallback = {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: function (tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                                return label.join(' ');
+                            } else {
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        function wrapLabel(label, maxLength = 16) {
+            if (label.length <= maxLength) {
+                return label;
+            }
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxLength) {
+                    lines.push(currentLine.trim());
+                    currentLine = '';
+                }
+                currentLine += word + ' ';
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        }
+
+        const taskDistributionData = [6, 1, 1, 1, 4, 1, 4, 3, 1];
+        const taskDistributionLabels = ['Backlog', 'Comprometida', 'Refinamento', 'Pronta para Desenvolvimento', 'Desenvolvendo', 'Pronta para Teste', 'Pronta para Deploy', 'Concluídas', 'Canceladas'];
+
+        const totalTasks = taskDistributionData.reduce((sum, value) => sum + value, 0);
+        const completedTasks = taskDistributionData[taskDistributionLabels.indexOf('Concluídas')];
+        const cancelledTasks = taskDistributionData[taskDistributionLabels.indexOf('Canceladas')];
+        const pendingTasks = totalTasks - completedTasks - cancelledTasks;
+        const completionPercentage = ((completedTasks / (totalTasks - cancelledTasks)) * 100).toFixed(1);
+
+        document.getElementById('taskCompletionSummary').innerText = `Até o momento temos ${totalTasks} atividades mapeadas, ${completedTasks} foram concluídas e ${cancelledTasks} foram canceladas, representando um avanço de ${completionPercentage}% no escopo total.`;
+
+        const taskCompletionCtx = document.getElementById('taskCompletionChart').getContext('2d');
+        new Chart(taskCompletionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Concluídas', 'Pendentes'],
+                datasets: [{
+                    data: [completedTasks, pendingTasks],
+                    backgroundColor: ['#00A6A6', '#e5e7eb'],
+                    borderColor: ['#ffffff'],
+                    borderWidth: 4,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: tooltipTitleCallback.plugins.tooltip
+                }
+            }
+        });
+
+        const startDate = new Date('2025-06-21');
+        const endDate = new Date('2025-12-05');
+        const today = new Date();
+
+        const totalDurationMs = endDate - startDate;
+        const elapsedDurationMs = today - startDate;
+
+        const totalDurationDays = totalDurationMs / (1000 * 60 * 60 * 24);
+        const elapsedDurationDays = elapsedDurationMs / (1000 * 60 * 60 * 24);
+
+        let timelineElapsed = Math.max(0, elapsedDurationDays);
+        let timelineRemaining = Math.max(0, totalDurationDays - elapsedDurationDays);
+
+        if (today > endDate) {
+            timelineElapsed = totalDurationDays;
+            timelineRemaining = 0;
+        }
+
+        const timelineCompletionPercentage = ((timelineElapsed / totalDurationDays) * 100).toFixed(1);
+
+        document.getElementById('timelineCompletionSummary').innerText = `${timelineCompletionPercentage}% do tempo total do projeto já decorreu, alinhado com o progresso atual das entregas.`;
+
+        const timelineCompletionCtx = document.getElementById('timelineCompletionChart').getContext('2d');
+        new Chart(timelineCompletionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Decorrido', 'Restante'],
+                datasets: [{
+                    data: [timelineElapsed, timelineRemaining],
+                    backgroundColor: ['#F28F3B', '#e5e7eb'],
+                    borderColor: ['#ffffff'],
+                    borderWidth: 4,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: tooltipTitleCallback.plugins.tooltip
+                }
+            }
+        });
+
+        const taskDistributionCtx = document.getElementById('taskDistributionChart').getContext('2d');
+        const wrappedLabels = taskDistributionLabels.map(label => wrapLabel(label));
+
+        new Chart(taskDistributionCtx, {
+            type: 'bar',
+            data: {
+                labels: wrappedLabels,
+                datasets: [{
+                    label: 'Número de Atividades',
+                    data: taskDistributionData,
+                    backgroundColor: ['#E84855', '#F28F3B', '#FFC759', '#4D9DE0', '#C5D86D', '#2a7fff', '#00A6A6', '#14A568', '#94a3b8'],
+                    borderRadius: 6,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    ...tooltipTitleCallback.plugins
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
